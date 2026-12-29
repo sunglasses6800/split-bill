@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅行分帳</title>
+  <meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141816" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-title" content="旅行分帳">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="banner" class="banner" role="alert" hidden>
+    <span id="banner-text"></span>
+    <button type="button" id="banner-close">關閉</button>
+  </div>
+
+  <main id="view-trips" hidden>
+    <h1>旅行分帳</h1>
+    <form id="trip-form" novalidate>
+      <label for="trip-name">新旅行名稱</label>
+      <div class="row">
+        <input id="trip-name" autocomplete="off" maxlength="50" placeholder="例如：花蓮三日">
+        <button class="primary">建立</button>
+      </div>
+      <p class="error" id="trip-name-error" role="alert"></p>
+    </form>
+    <p id="trips-empty" class="empty">還沒有旅行，先建立第一趟吧。</p>
+    <ul id="trip-list" class="list"></ul>
+    <p class="note">資料只存在這個瀏覽器，不會上傳。清除瀏覽資料後會遺失，也不會出現在其他裝置上。</p>
+    <details id="install-help" class="card" hidden>
+      <summary>安裝到手機主畫面</summary>
+      <p><strong>請先安裝，再開始記帳。</strong>瀏覽器裡已經記的帳，可能不會出現在主畫面的 App 裡。</p>
+      <h3>iPhone</h3>
+      <ol>
+        <li>用 Safari 開啟這個網頁。</li>
+        <li>點「分享」按鈕。</li>
+        <li>選「加入主畫面」，再點「加入」。</li>
+      </ol>
+      <h3>Android</h3>
+      <ol>
+        <li>用 Chrome 開啟這個網頁。</li>
+        <li>點右上角的「⋮」選單。</li>
+        <li>選「安裝應用程式」或「加到主畫面」。</li>
+      </ol>
+      <p>安裝後請先連網開啟一次，之後沒有網路也能使用。</p>
+    </details>
+  </main>
+
+  <main id="view-trip" hidden>
+    <button type="button" id="back">← 所有旅行</button>
+    <h1 id="trip-title"></h1>
+
+    <section aria-labelledby="members-heading">
+      <h2 id="members-heading">成員</h2>
+      <ul id="member-list" class="list"></ul>
+      <form id="member-form" novalidate>
+        <label for="member-name">新增成員</label>
+        <div class="row">
+          <input id="member-name" autocomplete="off" maxlength="30" placeholder="名字">
+          <button>新增</button>
+        </div>
+      </form>
+      <p class="error" id="member-error" role="alert"></p>
+    </section>
+
+    <section aria-labelledby="expenses-heading">
+      <h2 id="expenses-heading">支出</h2>
+      <p class="total">總支出 <strong id="expense-total"></strong></p>
+      <p id="need-members" class="empty">請先新增成員，才能記錄支出。</p>
+      <button type="button" id="expense-add" class="primary wide">＋ 新增支出</button>
+
+      <form id="expense-form" class="card" novalidate hidden>
+        <h3 id="expense-form-title"></h3>
+        <label for="expense-title">品項</label>
+        <input id="expense-title" autocomplete="off" maxlength="50" placeholder="例如：晚餐">
+        <p class="error" id="error-title" role="alert"></p>
+
+        <label for="expense-amount">金額（台幣整數）</label>
+        <input id="expense-amount" autocomplete="off" inputmode="numeric" placeholder="例如：900">
+        <p class="error" id="error-amount" role="alert"></p>
+
+        <label for="expense-payer">誰先付的</label>
+        <select id="expense-payer"></select>
+        <p class="error" id="error-payer" role="alert"></p>
+
+        <fieldset>
+          <legend>怎麼分</legend>
+          <div class="checks">
+            <label><input type="radio" name="split-mode" id="mode-even"><span>平均分</span></label>
+            <label><input type="radio" name="split-mode" id="mode-custom"><span>各自填金額</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset id="split-even">
+          <legend>由誰均分</legend>
+          <div id="expense-participants" class="checks"></div>
+          <p class="error" id="error-participants" role="alert"></p>
+        </fieldset>
+
+        <fieldset id="split-custom">
+          <legend>每人應付金額，包含付款人自己（留空代表不分攤）</legend>
+          <div id="expense-shares"></div>
+          <p id="share-status" class="status" role="status"></p>
+          <p class="error" id="error-shares" role="alert"></p>
+        </fieldset>
+
+        <div class="row">
+          <button class="primary grow">儲存</button>
+          <button type="button" id="expense-cancel">取消</button>
+        </div>
+      </form>
+
+      <p id="expenses-empty" class="empty">尚無支出。</p>
+      <ul id="expense-list" class="list"></ul>
+    </section>
+
+    <section aria-labelledby="settle-heading">
+      <h2 id="settle-heading">結算</h2>
+      <p id="settle-empty" class="empty">新增支出後，這裡會顯示誰要給誰多少錢。</p>
+      <div id="settle-result">
+        <ul id="transfer-list" class="list"></ul>
+        <p id="settle-even" class="even">不用轉帳</p>
+        <table>
+          <thead>
+            <tr><th scope="col">成員</th><th scope="col">已付</th><th scope="col">應付</th><th scope="col">差額</th></tr>
+          </thead>
+          <tbody id="balance-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <main id="view-corrupt" hidden>
+    <h1>無法讀取資料</h1>
+    <p>已保存的資料可能已損毀，或來自不同版本。原資料目前保持不變。</p>
+    <p>清除後可以重新開始，但原本的旅行紀錄將無法復原。</p>
+    <button type="button" id="reset" class="danger">清除資料並重新開始</button>
+  </main>
+
+  <div id="update-bar" class="update" role="status" hidden>
+    <span id="update-text"></span>
+    <button type="button" id="update-now" class="primary"></button>
+  </div>
+
+  <script src="calc.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>
