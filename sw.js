@@ -1,7 +1,7 @@
 // Offline copy of the app. The whole version is downloaded up front and served from the cache.
 // VERSION is a hash of the files below; after changing any of them run `node --test`,
 // which fails and prints the new value.
-const VERSION = '64405e49a347';
+const VERSION = '6b0b54f9ce99';
 const PREFIX = 'split-bill-';
 const CACHE = PREFIX + VERSION;
 const FILES = [
